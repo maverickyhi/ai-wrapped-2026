@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>我的 2026 AI 年度报告 · AI Wrapped 2026</title>
+  <meta name="description" content="覆盖 125+ 海内外 AI 工具、分支剧情问答与 24 种赛博人格！生成你的 2026 AI 年度报告与专属分享海报。" />
+  <meta property="og:title" content="我的 2026 AI 年度报告 · AI Wrapped" />
+  <meta property="og:description" content="回答 8 个分支问题，测测你的 2026 AI 人格、六维战力与本命 AI！" />
+  <meta property="og:image" content="docs/preview.png" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤖</text></svg>" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="bg-orbs"><span></span><span></span><span></span></div>
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- 顶部导航 -->
+  <header class="topbar">
+    <button class="top-pill" id="btn-home-logo" type="button">🤖 AI Wrapped 2026</button>
+    <div class="top-right">
+      <button class="top-pill" id="btn-pokedex" type="button">🎭 人格图鉴 <span id="unlock-count">0/24</span></button>
+      <a class="top-pill star-pill" id="top-github-link" href="https://github.com/" target="_blank" rel="noopener">⭐ Star</a>
+    </div>
+  </header>
+
+  <main id="app">
+    <!-- 首页 -->
+    <section class="screen active" id="screen-home">
+      <div class="badge">✨ 2026 · AI WRAPPED 年度企划</div>
+      <h1 class="hero-title">我的 <span class="grad">2026</span><br />AI 年度报告</h1>
+      <p class="hero-sub">这一年，你和 AI 到底是什么关系？<br />定制分支剧情，解锁你的专属赛博人格与六维战力</p>
+      <div class="hero-emojis">🦁 🌀 🫡 🦸 ⚗️ 🧪 💘 🐟 🔮 🐉</div>
+
+      <div class="nick-wrap">
+        <input type="text" id="nickname-input" maxlength="14" placeholder="输入你的昵称（可选，会印在海报上）" autocomplete="off" />
+      </div>
+
+      <button class="btn primary big" id="btn-start" type="button">开启年度报告 →</button>
+      <div class="hero-highlights">
+        <span>🌏 128+ 海内外 AI</span>
+        <span>🌳 5 大分支剧情</span>
+        <span>🎭 24 种稀有度人格</span>
+        <span>🔒 纯本地零上传</span>
+      </div>
+    </section>
+
+    <!-- 第 1 步：选择工具 -->
+    <section class="screen" id="screen-tools">
+      <div class="step-label">STEP 01 / 盘点兵器库</div>
+      <h2>2026 年，你宠幸过哪些 AI？</h2>
+      <p class="sub">多选，用过的都可以点亮（已点亮 <b id="tool-count">0</b> 款）</p>
+
+      <!-- 搜索与快捷预设 -->
+      <div class="toolbar">
+        <input type="text" id="tool-search" class="search-input" placeholder="🔍 搜索 AI 名称（如 DeepSeek、Cursor、即梦…）" autocomplete="off" />
+        <div class="preset-row">
+          <button class="preset-btn" data-preset="hot" type="button">🔥 热门常备</button>
+          <button class="preset-btn" data-preset="cn" type="button">🇨🇳 国产精选</button>
+          <button class="preset-btn" data-preset="dev" type="button">👨‍💻 极客开发</button>
+          <button class="preset-btn" data-preset="clear" type="button">🧹 清空已选</button>
+        </div>
+        <div class="custom-row">
+          <input type="text" id="custom-tool-input" maxlength="20" placeholder="没找到？输入其他 AI 名称添加…" autocomplete="off" />
+          <button class="btn small-btn" id="btn-add-custom" type="button">+ 添加</button>
+        </div>
+      </div>
+
+      <div id="tool-groups"></div>
+
+      <div class="sticky-bar">
+        <button class="btn primary" id="btn-tools-next" type="button" disabled>选好了，下一步 →</button>
+      </div>
+    </section>
+
+    <!-- 第 2 步：选择本命 AI -->
+    <section class="screen" id="screen-fav">
+      <div class="step-label">STEP 02 / 年度最佳拍档</div>
+      <h2>哪一款是你的 2026「本命 AI」？</h2>
+      <p class="sub">关键时刻最离不开、陪你最久的那一个</p>
+      <div class="chips single" id="fav-list"></div>
+      <button class="btn ghost small" id="btn-fav-back" type="button">← 返回重选工具</button>
+    </section>
+
+    <!-- 第 3 步：分支问答 -->
+    <section class="screen" id="screen-quiz">
+      <div class="progress"><div class="progress-bar" id="progress-bar"></div></div>
+      <div class="step-label" id="quiz-step">问题 1 / 8</div>
+      <h2 id="quiz-title"></h2>
+      <div class="options" id="quiz-options"></div>
+      <button class="btn ghost small" id="btn-back" type="button">← 上一题</button>
+    </section>
+
+    <!-- 生成中 -->
+    <section class="screen" id="screen-loading">
+      <div class="loader"></div>
+      <p class="loading-text" id="loading-text">正在解析你的 2026 赛博基因……</p>
+    </section>
+
+    <!-- 结果页 -->
+    <section class="screen" id="screen-result">
+      <div class="result-card" id="result-card">
+        <div class="r-header-row">
+          <span class="r-top" id="r-owner">我的 2026 AI 年度报告</span>
+          <span class="r-rarity" id="r-rarity">SSR</span>
+        </div>
+        <div class="r-emoji" id="r-emoji"></div>
+        <div class="r-name" id="r-name"></div>
+        <div class="r-tagline" id="r-tagline"></div>
+        <div class="r-tags" id="r-tags"></div>
+        <p class="r-desc" id="r-desc"></p>
+
+        <div class="r-stats" id="r-stats"></div>
+
+        <!-- 六维战力条 -->
+        <div class="r-radar-box">
+          <div class="r-label">⚡ 2026 AI 六维战力</div>
+          <div class="r-dims" id="r-dims"></div>
+        </div>
+
+        <!-- 隐藏属性 & 最佳拍档 -->
+        <div class="r-duo">
+          <div class="duo-item">
+            <div class="duo-label">🎭 隐藏副人格</div>
+            <div class="duo-val" id="r-hidden"></div>
+          </div>
+          <div class="duo-item">
+            <div class="duo-label">💞 最佳拍档人格</div>
+            <div class="duo-val" id="r-match"></div>
+          </div>
+        </div>
+
+        <!-- 2027 运势签 -->
+        <div class="r-fortune" id="r-fortune"></div>
+
+        <div class="r-section">
+          <div class="r-label">🧰 年度 AI 兵器谱</div>
+          <div class="r-tools" id="r-tools"></div>
+        </div>
+      </div>
+
+      <div class="result-actions">
+        <button class="btn primary" id="btn-poster" type="button">🖼️ 生成高清分享海报</button>
+        <button class="btn" id="btn-copy" type="button">📋 复制分享文案</button>
+        <button class="btn" id="btn-result-pokedex" type="button">🎭 人格图鉴</button>
+        <button class="btn ghost" id="btn-restart" type="button">🔄 再测一次</button>
+      </div>
+      <p class="hint">纯前端趣味年度总结，不收集任何个人数据 ✨</p>
+    </section>
+  </main>
+
+  <!-- 海报弹窗 -->
+  <div class="modal" id="poster-modal">
+    <div class="modal-inner">
+      <img id="poster-img" alt="2026 AI 年度报告分享海报" />
+      <p class="hint">📱 手机长按图片保存 · 💻 电脑点下方按钮下载 PNG</p>
+      <div class="result-actions">
+        <a class="btn primary" id="btn-download" download="我的2026AI年度报告.png">⬇️ 下载高清海报</a>
+        <button class="btn ghost" id="btn-close-modal" type="button">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 24 种人格图鉴弹窗 -->
+  <div class="modal" id="pokedex-modal">
+    <div class="modal-inner wide">
+      <div class="modal-head">
+        <h3>🎭 2026 AI 人格全图鉴（24 种）</h3>
+        <button class="btn ghost small-btn" id="btn-close-pokedex" type="button">✕ 关闭</button>
+      </div>
+      <p class="sub" style="margin-bottom:14px;">不同工具组合与回答路线会解锁不同人格，试试你能收集几个！</p>
+      <div class="pokedex-grid" id="pokedex-grid"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <footer class="footer">
+    <a href="https://github.com/" id="footer-link" target="_blank" rel="noopener">⭐ 喜欢这个小项目？去 GitHub 点颗 Star 支持一下吧</a>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/poster.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
